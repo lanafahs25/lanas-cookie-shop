@@ -1,6 +1,7 @@
 """Simple day-by-day cookie shop simulation rules."""
 
 import random
+import math
 
 STARTING_CASH = 100.0
 TOTAL_DAYS = 30
@@ -21,6 +22,7 @@ def play_day(game, bake_count, price, advertising):
     expected_demand = (12 + ad_boost) * price_factor
     demand = max(0, round(expected_demand + random.gauss(0, 2.2)))
     sold = min(bake_count, demand)
+    customers = math.ceil(sold / 1.35) if sold else 0
     revenue = sold * price
     expenses = bake_cost + advertising
     profit = revenue - expenses
@@ -28,6 +30,7 @@ def play_day(game, bake_count, price, advertising):
 
     report = {
         "day": game["day"], "baked": bake_count, "sold": sold,
+        "customers": customers,
         "price": price, "advertising": advertising,
         "revenue": round(revenue, 2), "bake_cost": round(bake_cost, 2),
         "expenses": round(expenses, 2), "profit": round(profit, 2),

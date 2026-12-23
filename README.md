@@ -4,7 +4,7 @@
 
 The sole purpose of this project is for me to learn Codex and how it works alongside its skills. I only did QA and prompted Codex so features could be added and changed. Codex generated and updated the project in response to those prompts.
 
-A small browser game built with Flask, HTML, and CSS. Run a cookie shop for 30 days: choose how many cookies to bake, set a price, and decide how much to spend on advertising. Each day shows sales, revenue, expenses, profit, and cash in the till.
+A small browser game built with Flask, HTML, and CSS. Run a cookie shop for 30 days: choose how many cookies to bake, set a price, and decide how much to spend on advertising. Each day shows animated customers arriving to buy cookies, plus sales, revenue, expenses, profit, and cash in the till.
 
 ## Run locally
 

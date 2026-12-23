@@ -30,6 +30,30 @@
       </div>
     </section>
 
+    {% if game.last_report %}
+    <section class="customer-scene card" aria-label="Customers visiting the cookie shop">
+      <div class="scene-topline">
+        <div><div class="eyebrow">A LITTLE SHOPPING SPREE</div><h3>The neighbors are here!</h3></div>
+        <span class="visitor-count">{{ game.last_report.customers }} <small>happy customers</small></span>
+      </div>
+      <p class="scene-caption">{% if game.last_report.customers %}They popped in and picked up {{ game.last_report.sold }} fresh cookies.{% else %}A quiet little day. The cookies are waiting for their first visitor.{% endif %}</p>
+      <div class="shop-scene {% if not game.last_report.customers %}quiet-scene{% endif %}" role="img" aria-label="{% if game.last_report.customers %}{{ game.last_report.customers }} customers arrive and buy cookies{% else %}The cookie shop is open and waiting for customers{% endif %}">
+        <div class="string-lights">✦　·　✧　·　✦　·　✧　·　✦</div>
+        {% if game.last_report.customers %}
+          {% set faces = ['🧑🏻', '👩🏽', '🧑🏾‍🦱', '👨🏼', '👩🏻‍🦰', '🧔🏽', '👩🏾', '🧑🏼‍🦰', '👨🏿', '👩🏼‍🦱', '🧑🏽', '👩🏻'] %}
+          {% for person in range([game.last_report.customers, 12]|min) %}
+          <div class="customer" style="--delay: {{ person * 210 }}ms; left: {{ 3 + person * 4.7 }}%"><span class="order-pop">🍪</span><span class="customer-face">{{ faces[person % (faces|length)] }}</span><span class="customer-shadow"></span></div>
+          {% endfor %}
+        {% else %}
+          <div class="quiet-cloud">☁</div>
+        {% endif %}
+        <div class="little-shop"><div class="shop-sign">Lana's <span>♡</span></div><div class="awning"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shop-window"><span>🍪　🍪</span></div><div class="shop-door"><div></div></div></div>
+        <div class="scene-ground"></div>
+      </div>
+      <div class="scene-footer"><span>✦</span> Fresh cookies, happy neighbors.</div>
+    </section>
+    {% endif %}
+
     {% if game.day <= total_days %}
     <section class="day-heading">
       <div><div class="eyebrow">THE DAILY RITUAL</div><h2>Day <span>{{ game.day }}</span> <small>of {{ total_days }}</small></h2></div>
