@@ -63,11 +63,17 @@
       <form class="planner card" method="post">
         <div class="card-heading"><div><div class="eyebrow">TODAY'S PLAN</div><h3>Set up your shop</h3></div><span class="heading-icon">✎</span></div>
         {% if error %}<div class="error-message">{{ error }}</div>{% endif %}
-        <label class="field-label" for="bake_count"><span><b>01</b> Cookies to bake</span><small>${{ '%.2f'|format(ingredient_cost) }} each to make</small></label>
+        <label class="field-label" for="variety_id"><span><b>01</b> Cookie flavor</span><small>Every flavor has its own cost</small></label>
+        <div class="input-wrap flavor-select-wrap"><span class="prefix">✦</span><select id="variety_id" name="variety_id" required>
+          {% for variety_id, variety in varieties.items() %}
+          <option value="{{ variety_id }}" data-price="{{ '%.2f'|format(variety.price) }}" data-cost="{{ '%.2f'|format(variety.cost) }}" {% if selected_variety == variety_id %}selected{% endif %}>{{ variety.emoji }} {{ variety.name }} · ${{ '%.2f'|format(variety.cost) }} cost · ${{ '%.2f'|format(variety.price) }} menu price</option>
+          {% endfor %}
+        </select></div>
+        <label class="field-label" for="bake_count"><span><b>02</b> Cookies to bake</span><small id="ingredient-cost-hint">${{ '%.2f'|format(varieties[selected_variety].cost) }} each to make</small></label>
         <div class="input-wrap"><input id="bake_count" name="bake_count" type="number" min="0" max="500" value="{{ request.form.get('bake_count', '30') }}" required><span>cookies</span></div>
-        <label class="field-label" for="price"><span><b>02</b> Price per cookie</span><small>Keep it sweet</small></label>
-        <div class="input-wrap"><span class="prefix">$</span><input id="price" name="price" type="number" min="0.25" max="20" step="0.05" value="{{ request.form.get('price', '2.00') }}" required></div>
-        <label class="field-label" for="advertising"><span><b>03</b> Spend on advertising</span><small>More buzz, more visitors</small></label>
+        <label class="field-label" for="price"><span><b>03</b> Price per cookie</span><small>Menu suggestion updates with flavor</small></label>
+        <div class="input-wrap"><span class="prefix">$</span><input id="price" name="price" type="number" min="0.25" max="20" step="0.05" value="{{ default_price }}" required></div>
+        <label class="field-label" for="advertising"><span><b>04</b> Spend on advertising</span><small>More buzz, more visitors</small></label>
         <div class="input-wrap"><span class="prefix">$</span><input id="advertising" name="advertising" type="number" min="0" max="500" step="1" value="{{ request.form.get('advertising', '5') }}" required></div>
         <div class="plan-hint"><span>✦</span> Baking costs ${{ '%.2f'|format(ingredient_cost) }} per cookie, sold or not.</div>
         <button class="primary-button" type="submit">Open up for the day <span>→</span></button>
@@ -76,8 +82,8 @@
         <div class="report card">
           {% if game.last_report %}
           <div class="card-heading"><div><div class="eyebrow">DAY {{ game.last_report.day }} WRAPPED</div><h3>Here's the scoop</h3></div><span class="heading-icon">✧</span></div>
-          <div class="report-sold"><div class="sold-icon">♡</div><div><strong>{{ game.last_report.sold }} <span>cookies</span></strong><small>sold today{% if game.last_report.unsold %} · {{ game.last_report.unsold }} left over{% endif %}</small></div></div>
-          <div class="report-rows"><div><span>Revenue</span><strong>${{ '%.2f'|format(game.last_report.revenue) }}</strong></div><div><span>Expenses <small>(baking + ads)</small></span><strong>−${{ '%.2f'|format(game.last_report.expenses) }}</strong></div><div class="profit-row"><span>Today's profit</span><strong>{% if game.last_report.profit >= 0 %}+{% endif %}${{ '%.2f'|format(game.last_report.profit) }}</strong></div></div>
+          <div class="report-sold"><div class="sold-icon">♡</div><div><strong>{{ game.last_report.sold }} <span>{{ game.last_report.variety_name }}</span></strong><small>cookies sold today{% if game.last_report.unsold %} · {{ game.last_report.unsold }} left over{% endif %}</small></div></div>
+          <div class="report-rows"><div><span>Revenue</span><strong>${{ '%.2f'|format(game.last_report.revenue) }}</strong></div><div><span>Baking <small>({{ game.last_report.baked }} × ${{ '%.2f'|format(game.last_report.ingredient_cost) }})</small></span><strong>−${{ '%.2f'|format(game.last_report.bake_cost) }}</strong></div><div><span>Advertising</span><strong>−${{ '%.2f'|format(game.last_report.advertising) }}</strong></div><div><span>Total expenses</span><strong>−${{ '%.2f'|format(game.last_report.expenses) }}</strong></div><div class="profit-row"><span>Today's profit</span><strong>{% if game.last_report.profit >= 0 %}+{% endif %}${{ '%.2f'|format(game.last_report.profit) }}</strong></div></div>
           <div class="cash-result"><span>Cash in the till</span><strong>${{ '%.2f'|format(game.last_report.cash) }}</strong></div>
           {% else %}
           <div class="card-heading"><div><div class="eyebrow">YOUR DAILY REPORT</div><h3>The day's story</h3></div><span class="heading-icon">✧</span></div>
@@ -88,14 +94,15 @@
       </aside>
     </section>
     {% else %}
-    <section class="finished card"><div class="eyebrow">THAT'S A WRAP</div><h2>Thirty sweet days.</h2><p>You made it through your first month at Lana's Cookie Shop. Here's how your adventure ended.</p><div class="final-stats"><div><span>FINAL CASH</span><strong>${{ '%.2f'|format(game.cash) }}</strong></div><div><span>COOKIES SOLD</span><strong>{{ game.history|sum(attribute='sold') }}</strong></div><div><span>TOTAL PROFIT</span><strong>${{ '%.2f'|format(game.cash - 100) }}</strong></div></div><div class="final-day"><strong>Day 30 report</strong><span>{{ game.last_report.sold }} cookies sold</span><span>Revenue ${{ '%.2f'|format(game.last_report.revenue) }}</span><span>Expenses ${{ '%.2f'|format(game.last_report.expenses) }}</span><span>Profit {% if game.last_report.profit >= 0 %}+{% endif %}${{ '%.2f'|format(game.last_report.profit) }}</span><span>Cash ${{ '%.2f'|format(game.last_report.cash) }}</span></div><button class="primary-button" onclick="document.getElementById('restart-form').submit()">Start a fresh batch <span>→</span></button></section>
+    <section class="finished card"><div class="eyebrow">THAT'S A WRAP</div><h2>Thirty sweet days.</h2><p>You made it through your first month at Lana's Cookie Shop. Here's how your adventure ended.</p><div class="final-stats"><div><span>FINAL CASH</span><strong>${{ '%.2f'|format(game.cash) }}</strong></div><div><span>COOKIES SOLD</span><strong>{{ game.history|sum(attribute='sold') }}</strong></div><div><span>TOTAL PROFIT</span><strong>${{ '%.2f'|format(game.cash - 100) }}</strong></div></div><div class="final-day"><strong>Day 30 · {{ game.last_report.variety_name }}</strong><span>{{ game.last_report.sold }} cookies sold</span><span>Revenue ${{ '%.2f'|format(game.last_report.revenue) }}</span><span>Expenses ${{ '%.2f'|format(game.last_report.expenses) }}</span><span>Profit {% if game.last_report.profit >= 0 %}+{% endif %}${{ '%.2f'|format(game.last_report.profit) }}</span><span>Cash ${{ '%.2f'|format(game.last_report.cash) }}</span></div><button class="primary-button" onclick="document.getElementById('restart-form').submit()">Start a fresh batch <span>→</span></button></section>
     {% endif %}
 
     {% if game.last_report and game.day <= total_days %}
-    <section class="ledger card"><div class="ledger-title"><div><div class="eyebrow">THE MONTH SO FAR</div><h3>Your shop ledger</h3></div><span class="ledger-days">{{ game.history|length }} / {{ total_days }} days</span></div><div class="table-scroll"><table><thead><tr><th>DAY</th><th>BAKED</th><th>SOLD</th><th>REVENUE</th><th>EXPENSES</th><th>PROFIT</th><th>CASH</th></tr></thead><tbody>{% for row in game.history|reverse %}<tr><td>Day {{ row.day }}</td><td>{{ row.baked }}</td><td>{{ row.sold }}</td><td>${{ '%.2f'|format(row.revenue) }}</td><td>${{ '%.2f'|format(row.expenses) }}</td><td class="{% if row.profit >= 0 %}positive{% else %}negative{% endif %}">{% if row.profit >= 0 %}+{% endif %}${{ '%.2f'|format(row.profit) }}</td><td>${{ '%.2f'|format(row.cash) }}</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="ledger card"><div class="ledger-title"><div><div class="eyebrow">THE MONTH SO FAR</div><h3>Your shop ledger</h3></div><span class="ledger-days">{{ game.history|length }} / {{ total_days }} days</span></div><div class="table-scroll"><table><thead><tr><th>DAY</th><th>COOKIE</th><th>BAKED</th><th>SOLD</th><th>REVENUE</th><th>EXPENSES</th><th>PROFIT</th><th>CASH</th></tr></thead><tbody>{% for row in game.history|reverse %}<tr><td>Day {{ row.day }}</td><td>{{ row.variety_name }}</td><td>{{ row.baked }}</td><td>{{ row.sold }}</td><td>${{ '%.2f'|format(row.revenue) }}</td><td>${{ '%.2f'|format(row.expenses) }}</td><td class="{% if row.profit >= 0 %}positive{% else %}negative{% endif %}">{% if row.profit >= 0 %}+{% endif %}${{ '%.2f'|format(row.profit) }}</td><td>${{ '%.2f'|format(row.cash) }}</td></tr>{% endfor %}</tbody></table></div></section>
     {% endif %}
     <footer><span>Made with a little sugar and a lot of heart.</span><span>LANA'S COOKIE SHOP <b>✳</b></span></footer>
     <form id="restart-form" method="post" class="hidden"><input name="action" value="restart"></form>
   </main>
+  <script src="{{ url_for('static', filename='js/varieties.js') }}" defer></script>
 </body>
 </html>

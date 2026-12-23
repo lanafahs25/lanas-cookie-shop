@@ -20,8 +20,9 @@ The first run creates a local `.venv` and installs Flask. Stop the server with `
 app/                 Flask routes and game rules
 templates/index.html Page markup
 static/css/style.css Page styling
+static/js/varieties.js Flavor selection behavior
 requirements.txt     Python dependencies
 run.sh               Local setup and launch
 ```
 
-The game begins with $100. Each cookie costs $0.45 in ingredients. Sales depend on price and advertising, with a small random daily variation. Game progress is stored in the browser session.
+The game begins with $100. Choose from chocolate chip, snickerdoodle, double chocolate, cookies & cream, or red velvet. Each flavor has its own ingredient cost and suggested menu price, which you can adjust. Sales depend on price and advertising, with a small random daily variation. Game progress is stored in the browser session.
