@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lana's Cookie Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('shop') }}"><span class="brand-mark">✳</span> Lana's <span>Cookie Shop</span></a>
+      <div class="top-cash"><span>SHOP CASH</span><strong>${{ '%.2f'|format(game.cash) }}</strong></div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LITTLE CORNER OF THE WORLD</div>
+        <h1>Good days start<br>with <em>something sweet.</em></h1>
+        <p>Make the dough, set your price, and grow Lana's into the neighborhood's favorite cookie stop.</p>
+        <div class="hero-note"><span>✦</span> Fresh batch, fresh start. Every day counts.</div>
+      </div>
+      <div class="cookie-art" aria-label="Illustration of a chocolate chip cookie" role="img">
+        <div class="sun-glow"></div><div class="cookie"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span><span class="sparkle s3">✦</span>
+        <div class="art-caption">BAKED WITH A LITTLE LOVE <span>♡</span></div>
+      </div>
+    </section>
+
+    {% if game.day <= total_days %}
+    <section class="day-heading">
+      <div><div class="eyebrow">THE DAILY RITUAL</div><h2>Day <span>{{ game.day }}</span> <small>of {{ total_days }}</small></h2></div>
+      <div class="progress-wrap"><div class="progress-label"><span>YOUR FIRST MONTH</span><span>{{ ((game.day - 1) * 100 / total_days)|round|int }}%</span></div><div class="progress-track"><div class="progress-fill" style="width: {{ ((game.day - 1) * 100 / total_days)|round|int }}%"></div></div></div>
+    </section>
+    <section class="game-grid">
+      <form class="planner card" method="post">
+        <div class="card-heading"><div><div class="eyebrow">TODAY'S PLAN</div><h3>Set up your shop</h3></div><span class="heading-icon">✎</span></div>
+        {% if error %}<div class="error-message">{{ error }}</div>{% endif %}
+        <label class="field-label" for="bake_count"><span><b>01</b> Cookies to bake</span><small>${{ '%.2f'|format(ingredient_cost) }} each to make</small></label>
+        <div class="input-wrap"><input id="bake_count" name="bake_count" type="number" min="0" max="500" value="{{ request.form.get('bake_count', '30') }}" required><span>cookies</span></div>
+        <label class="field-label" for="price"><span><b>02</b> Price per cookie</span><small>Keep it sweet</small></label>
+        <div class="input-wrap"><span class="prefix">$</span><input id="price" name="price" type="number" min="0.25" max="20" step="0.05" value="{{ request.form.get('price', '2.00') }}" required></div>
+        <label class="field-label" for="advertising"><span><b>03</b> Spend on advertising</span><small>More buzz, more visitors</small></label>
+        <div class="input-wrap"><span class="prefix">$</span><input id="advertising" name="advertising" type="number" min="0" max="500" step="1" value="{{ request.form.get('advertising', '5') }}" required></div>
+        <div class="plan-hint"><span>✦</span> Baking costs ${{ '%.2f'|format(ingredient_cost) }} per cookie, sold or not.</div>
+        <button class="primary-button" type="submit">Open up for the day <span>→</span></button>
+      </form>
+      <aside class="side-column">
+        <div class="report card">
+          {% if game.last_report %}
+          <div class="card-heading"><div><div class="eyebrow">DAY {{ game.last_report.day }} WRAPPED</div><h3>Here's the scoop</h3></div><span class="heading-icon">✧</span></div>
+          <div class="report-sold"><div class="sold-icon">♡</div><div><strong>{{ game.last_report.sold }} <span>cookies</span></strong><small>sold today{% if game.last_report.unsold %} · {{ game.last_report.unsold }} left over{% endif %}</small></div></div>
+          <div class="report-rows"><div><span>Revenue</span><strong>${{ '%.2f'|format(game.last_report.revenue) }}</strong></div><div><span>Expenses <small>(baking + ads)</small></span><strong>−${{ '%.2f'|format(game.last_report.expenses) }}</strong></div><div class="profit-row"><span>Today's profit</span><strong>{% if game.last_report.profit >= 0 %}+{% endif %}${{ '%.2f'|format(game.last_report.profit) }}</strong></div></div>
+          <div class="cash-result"><span>Cash in the till</span><strong>${{ '%.2f'|format(game.last_report.cash) }}</strong></div>
+          {% else %}
+          <div class="card-heading"><div><div class="eyebrow">YOUR DAILY REPORT</div><h3>The day's story</h3></div><span class="heading-icon">✧</span></div>
+          <div class="empty-report"><div class="empty-cookie">☼</div><h4>Your first report is waiting.</h4><p>Make today's plan and see how your little shop does.</p></div>
+          {% endif %}
+        </div>
+        <div class="tip-card"><span class="tip-icon">✦</span><div><strong>A little shop wisdom</strong><p>Find the price customers love, and keep an eye on what goes unsold.</p></div></div>
+      </aside>
+    </section>
+    {% else %}
+    <section class="finished card"><div class="eyebrow">THAT'S A WRAP</div><h2>Thirty sweet days.</h2><p>You made it through your first month at Lana's Cookie Shop. Here's how your adventure ended.</p><div class="final-stats"><div><span>FINAL CASH</span><strong>${{ '%.2f'|format(game.cash) }}</strong></div><div><span>COOKIES SOLD</span><strong>{{ game.history|sum(attribute='sold') }}</strong></div><div><span>TOTAL PROFIT</span><strong>${{ '%.2f'|format(game.cash - 100) }}</strong></div></div><div class="final-day"><strong>Day 30 report</strong><span>{{ game.last_report.sold }} cookies sold</span><span>Revenue ${{ '%.2f'|format(game.last_report.revenue) }}</span><span>Expenses ${{ '%.2f'|format(game.last_report.expenses) }}</span><span>Profit {% if game.last_report.profit >= 0 %}+{% endif %}${{ '%.2f'|format(game.last_report.profit) }}</span><span>Cash ${{ '%.2f'|format(game.last_report.cash) }}</span></div><button class="primary-button" onclick="document.getElementById('restart-form').submit()">Start a fresh batch <span>→</span></button></section>
+    {% endif %}
+
+    {% if game.last_report and game.day <= total_days %}
+    <section class="ledger card"><div class="ledger-title"><div><div class="eyebrow">THE MONTH SO FAR</div><h3>Your shop ledger</h3></div><span class="ledger-days">{{ game.history|length }} / {{ total_days }} days</span></div><div class="table-scroll"><table><thead><tr><th>DAY</th><th>BAKED</th><th>SOLD</th><th>REVENUE</th><th>EXPENSES</th><th>PROFIT</th><th>CASH</th></tr></thead><tbody>{% for row in game.history|reverse %}<tr><td>Day {{ row.day }}</td><td>{{ row.baked }}</td><td>{{ row.sold }}</td><td>${{ '%.2f'|format(row.revenue) }}</td><td>${{ '%.2f'|format(row.expenses) }}</td><td class="{% if row.profit >= 0 %}positive{% else %}negative{% endif %}">{% if row.profit >= 0 %}+{% endif %}${{ '%.2f'|format(row.profit) }}</td><td>${{ '%.2f'|format(row.cash) }}</td></tr>{% endfor %}</tbody></table></div></section>
+    {% endif %}
+    <footer><span>Made with a little sugar and a lot of heart.</span><span>LANA'S COOKIE SHOP <b>✳</b></span></footer>
+    <form id="restart-form" method="post" class="hidden"><input name="action" value="restart"></form>
+  </main>
+</body>
+</html>
