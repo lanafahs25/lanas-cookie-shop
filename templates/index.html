@@ -75,7 +75,7 @@
         <div class="input-wrap"><span class="prefix">$</span><input id="price" name="price" type="number" min="0.25" max="20" step="0.05" value="{{ default_price }}" required></div>
         <label class="field-label" for="advertising"><span><b>04</b> Spend on advertising</span><small>More buzz, more visitors</small></label>
         <div class="input-wrap"><span class="prefix">$</span><input id="advertising" name="advertising" type="number" min="0" max="500" step="1" value="{{ request.form.get('advertising', '5') }}" required></div>
-        <div class="plan-hint"><span>✦</span> Baking costs ${{ '%.2f'|format(ingredient_cost) }} per cookie, sold or not.</div>
+        <div class="plan-hint"><span>✦</span> Baking {{ varieties[selected_variety].name|lower }} costs ${{ '%.2f'|format(varieties[selected_variety].cost) }} each, sold or not.</div>
         <button class="primary-button" type="submit">Open up for the day <span>→</span></button>
       </form>
       <aside class="side-column">
