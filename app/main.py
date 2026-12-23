@@ -2,6 +2,7 @@
 
 import os
 import sys
+import math
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
@@ -17,6 +18,12 @@ def shop():
     if "game" not in session:
         session["game"] = new_game()
     game = session["game"]
+    # Older browser sessions may have a report from before customers were added.
+    if game.get("last_report") and "customers" not in game["last_report"]:
+        for report in game["history"]:
+            report["customers"] = math.ceil(report["sold"] / 1.35) if report["sold"] else 0
+        game["last_report"]["customers"] = math.ceil(game["last_report"]["sold"] / 1.35) if game["last_report"]["sold"] else 0
+        session["game"] = game
     error = None
 
     if request.method == "POST":
